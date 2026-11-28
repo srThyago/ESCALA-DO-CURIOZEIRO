@@ -5,25 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Escala do Curiózeiro — 5º GPM • PMRR</title>
 
-  <!-- Metatags de Web App -->
+  <!-- Metatags de Web App (Android e iOS) -->
+  <link rel="manifest" href="manifest.json">
   <meta name="application-name" content="Escala do Curiózeiro">
-  <meta name="apple-mobile-web-app-title" content="Escala do Curiózeiro">
+  <meta name="apple-mobile-web-app-title" content="Escala Curió">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#052e16">
   <meta name="description" content="Escala de serviço do 5º GPM • Vila Equador (Curió) — PMRR. Organização, Disciplina e Compromisso.">
-  <link rel="canonical" href="https://escaladocuriozeiro.tiiny.site/">
+  <link rel="canonical" href="https://srthyago.github.io/ESCALA-DO-CURIOZEIRO/">
 
-  <!-- Prévia do link (WhatsApp, Telegram, Redes Sociais) e ícone na tela inicial -->
+  <!-- Prévia do link (WhatsApp, Telegram, Redes Sociais) -->
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://escaladocuriozeiro.tiiny.site/">
+  <meta property="og:url" content="https://srthyago.github.io/ESCALA-DO-CURIOZEIRO/">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:site_name" content="5º GPM — PMRR">
   <meta property="og:title" content="Escala do Curiózeiro — 5º GPM • PMRR">
   <meta property="og:description" content="Consulta rápida da escala de serviço • 5º GPM Vila Equador (Curió) — Organização • Disciplina • Compromisso.">
-  <meta property="og:image" content="https://escaladocuriozeiro.tiiny.site/capa.png.PNG">
-  <meta property="og:image:secure_url" content="https://escaladocuriozeiro.tiiny.site/capa.png.PNG">
+  <meta property="og:image" content="https://srthyago.github.io/ESCALA-DO-CURIOZEIRO/icon.png">
+  <meta property="og:image:secure_url" content="https://srthyago.github.io/ESCALA-DO-CURIOZEIRO/icon.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1024">
   <meta property="og:image:height" content="1024">
@@ -32,11 +33,11 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Escala do Curiózeiro — 5º GPM • PMRR">
   <meta name="twitter:description" content="Consulta rápida da escala de serviço — 5º GPM • Curió • PMRR">
-  <meta name="twitter:image" content="https://escaladocuriozeiro.tiiny.site/capa.png.PNG">
+  <meta name="twitter:image" content="https://srthyago.github.io/ESCALA-DO-CURIOZEIRO/icon.png">
 
   <!-- Ícone ao salvar na tela inicial do iPhone / Android -->
-  <link rel="apple-touch-icon" href="https://escaladocuriozeiro.tiiny.site/capa.png.PNG">
-  <link rel="icon" type="image/png" href="./capa.png.PNG">
+  <link rel="apple-touch-icon" href="https://srthyago.github.io/ESCALA-DO-CURIOZEIRO/icon.png">
+  <link rel="icon" type="image/png" href="./icon.png">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23052e16'/%3E%3Cpath d='M32 10l18 7v14c0 12-7.8 20.8-18 24-10.2-3.2-18-12-18-24V17l18-7z' fill='%2316a34a' stroke='%23facc15' stroke-width='2.5'/%3E%3Ctext x='32' y='39' text-anchor='middle' font-family='sans-serif' font-size='15' font-weight='800' fill='%23ffffff'%3E5%C2%BA%3C/text%3E%3C/svg%3E">
 
   <!-- Fonte Inter -->
@@ -77,9 +78,9 @@
     }
   </style>
   <script>
-    // Tenta automaticamente variações comuns do nome do arquivo de capa antes de exibir o visual de reserva
+    // Tenta automaticamente variações comuns do nome do arquivo de ícone/capa antes de exibir o visual de reserva
     window.__tryNextCover = function (img, fallbackEl) {
-      var list = ["./capa.png.PNG", "./capa.png", "./capa.PNG", "./capa.jpg"];
+      var list = ["./icon.png", "./capa.png.PNG", "./capa.png", "./capa.PNG", "./capa.jpg"];
       var idx = Number(img.getAttribute("data-try") || "0") + 1;
       if (idx < list.length) {
         img.setAttribute("data-try", String(idx));
@@ -96,9 +97,9 @@
   <!-- TELA DE APRESENTAÇÃO INICIAL (SPLASH SCREEN) -->
   <div id="splashScreen" class="fixed inset-0 z-50 bg-gradient-to-b from-[#041f0e] via-[#062e16] to-slate-950 flex flex-col items-center justify-center p-5 text-center select-none">
     <div class="w-full max-w-sm flex flex-col items-center">
-      <!-- Imagem de Capa (capa.png.PNG ou capa.png na mesma pasta) -->
+      <!-- Imagem de Capa (icon.png na mesma pasta) -->
       <div class="relative w-full aspect-square max-w-[320px] rounded-3xl overflow-hidden shadow-2xl shadow-black/60 border-2 border-emerald-500/40 bg-slate-950 flex items-center justify-center">
-        <img id="splashImg" src="./capa.png.PNG" data-try="0" alt="Escala do Curiózeiro — 5º GPM • Curió • PMRR"
+        <img id="splashImg" src="./icon.png" data-try="0" alt="Escala do Curiózeiro — 5º GPM • Curió • PMRR"
           class="w-full h-full object-cover"
           onerror="window.__tryNextCover(this, document.getElementById('splashFallback'))">
 
@@ -140,7 +141,7 @@
       <button id="btnShowCover" type="button" title="Ver apresentação do 5º GPM"
         class="flex items-center gap-2.5 min-w-0 text-left group">
         <div class="w-10 h-10 rounded-xl bg-emerald-950 border border-emerald-500/50 overflow-hidden flex items-center justify-center shrink-0 shadow-sm group-active:scale-95 transition">
-          <img src="./capa.png.PNG" data-try="0" alt="5º GPM" class="w-full h-full object-cover"
+          <img src="./icon.png" data-try="0" alt="5º GPM" class="w-full h-full object-cover"
             onerror="window.__tryNextCover(this, this.nextElementSibling)">
           <svg class="hidden w-5 h-5 text-amber-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/>
@@ -462,7 +463,6 @@
 
       try {
         myName = localStorage.getItem("escala5gpm_me") || "";
-        // Migra nomes antigos salvos no aparelho para a grafia oficial
         if (myName === "KASSIO") myName = "KASSIO SILVA";
         if (myName === "PEDROZO") myName = "PEDROSO";
       } catch (e) {}
@@ -494,7 +494,6 @@
 
       function getAllPersonnel() {
         const map = new Map();
-        // Percorre do mês mais recente para o mais antigo para priorizar a graduação atual
         const keys = Object.keys(DATA).sort().reverse();
         keys.forEach(key => {
           DATA[key].forEach(o => {
@@ -1019,14 +1018,15 @@
           showToast("Sem escala publicada para esta data.");
           return;
         }
+        const appUrl = "https://srthyago.github.io/ESCALA-DO-CURIOZEIRO/";
         if (navigator.share) {
           navigator.share({
             title: "Escala do Curiózeiro — 5º GPM",
             text: text,
-            url: "https://escaladocuriozeiro.tiiny.site"
+            url: appUrl
           }).catch(() => {});
         } else {
-          copyText(text + "\n\n🔗 https://escaladocuriozeiro.tiiny.site", "Escala formatada copiada para o WhatsApp!");
+          copyText(text + "\n\n🔗 " + appUrl, "Escala formatada copiada para o WhatsApp!");
         }
       }
 
@@ -1170,3 +1170,4 @@
   </script>
 </body>
 </html>
+
