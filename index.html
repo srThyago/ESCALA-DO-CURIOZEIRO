@@ -76,6 +76,45 @@
     .splash-bar {
       animation: progressFill 2.2s linear forwards;
     }
+
+    /* Efeito Giroflex (luzes vermelho e azul ao fundo da abertura) */
+    .giroflex-luz {
+      position: absolute;
+      width: 75vmax;
+      height: 75vmax;
+      border-radius: 50%;
+      filter: blur(85px);
+      mix-blend-mode: screen;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .giroflex-vermelho {
+      top: -22%;
+      left: -22%;
+      background: radial-gradient(circle, rgba(255, 20, 45, 0.95) 0%, rgba(255, 0, 0, 0) 68%);
+      animation: giroflexPiscarVermelho 0.95s infinite;
+    }
+    .giroflex-azul {
+      bottom: -22%;
+      right: -22%;
+      background: radial-gradient(circle, rgba(0, 115, 255, 0.95) 0%, rgba(0, 70, 255, 0) 68%);
+      animation: giroflexPiscarAzul 0.95s infinite;
+    }
+
+    @keyframes giroflexPiscarVermelho {
+      0%, 100%  { opacity: 0.08; transform: scale(0.95); }
+      10%       { opacity: 1;    transform: scale(1.12); }
+      20%       { opacity: 0.14; transform: scale(1); }
+      30%       { opacity: 1;    transform: scale(1.15); }
+      45%, 95%  { opacity: 0.05; transform: scale(0.95); }
+    }
+    @keyframes giroflexPiscarAzul {
+      0%, 45%   { opacity: 0.05; transform: scale(0.95); }
+      55%       { opacity: 1;    transform: scale(1.12); }
+      65%       { opacity: 0.14; transform: scale(1); }
+      75%       { opacity: 1;    transform: scale(1.15); }
+      90%, 100% { opacity: 0.08; transform: scale(0.95); }
+    }
   </style>
   <script>
     // Tenta automaticamente variações comuns do nome do arquivo de ícone/capa antes de exibir o visual de reserva
@@ -94,11 +133,15 @@
 </head>
 <body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-amber-400 selection:text-slate-950">
 
-  <!-- TELA DE APRESENTAÇÃO INICIAL (SPLASH SCREEN) -->
-  <div id="splashScreen" class="fixed inset-0 z-50 bg-gradient-to-b from-[#041f0e] via-[#062e16] to-slate-950 flex flex-col items-center justify-center p-5 text-center select-none">
-    <div class="w-full max-w-sm flex flex-col items-center">
+  <!-- TELA DE APRESENTAÇÃO INICIAL (SPLASH SCREEN COM GIROFLEX) -->
+  <div id="splashScreen" class="fixed inset-0 z-50 bg-[#05080f] overflow-hidden flex flex-col items-center justify-center p-5 text-center select-none">
+    <!-- Luzes do Giroflex ao fundo -->
+    <div class="giroflex-luz giroflex-vermelho" aria-hidden="true"></div>
+    <div class="giroflex-luz giroflex-azul" aria-hidden="true"></div>
+
+    <div class="relative z-10 w-full max-w-sm flex flex-col items-center">
       <!-- Imagem de Capa (icon.png.PNG na mesma pasta) -->
-      <div class="relative w-full aspect-square max-w-[320px] rounded-3xl overflow-hidden shadow-2xl shadow-black/60 border-2 border-emerald-500/40 bg-slate-950 flex items-center justify-center">
+      <div class="relative w-full aspect-square max-w-[320px] rounded-3xl overflow-hidden shadow-2xl shadow-black/80 border-2 border-white/20 bg-slate-950 flex items-center justify-center">
         <img id="splashImg" src="./icon.png.PNG" data-try="0" alt="Escala do Curiózeiro — 5º GPM • Curió • PMRR"
           class="w-full h-full object-cover"
           onerror="window.__tryNextCover(this, document.getElementById('splashFallback'))">
@@ -123,8 +166,8 @@
 
       <!-- Barra de carregamento e botão de entrada rápida -->
       <div class="w-full max-w-[260px] mt-5">
-        <div class="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
-          <div class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-emerald-400 splash-bar"></div>
+        <div class="h-1.5 w-full rounded-full bg-white/15 overflow-hidden">
+          <div class="h-full bg-gradient-to-r from-red-500 via-amber-400 to-blue-500 splash-bar"></div>
         </div>
         <button id="btnEnterApp" type="button"
           class="mt-4 w-full py-3 px-5 rounded-2xl bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 font-extrabold text-sm tracking-wide shadow-lg transition">
@@ -1170,5 +1213,3 @@
   </script>
 </body>
 </html>
-
-
