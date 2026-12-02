@@ -375,7 +375,7 @@
       /* =========================================================================
        * 0. SELO DE ATUALIZAÇÃO & SERVICE WORKER (MODO OFFLINE)
        * ========================================================================= */
-      const LAST_UPDATED = "01/12/2026 às 23h11";
+      const LAST_UPDATED = "01/12/2026 às 23h38";
       const lastUpdateEl = document.getElementById("lastUpdateBadge");
       if (lastUpdateEl) {
         lastUpdateEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Atualizado em ${LAST_UPDATED}`;
@@ -460,6 +460,24 @@
       const SERV = ["SV", "SVID", "SVIN", "SEDE"];
       const AWAY = ["MIS", "C", "JM", "F"];
       const ORDER = [...SERV, ...AWAY];
+
+      /* Ordem de antiguidade (1º mais antigo -> mais moderno) */
+      const SENIORITY = [
+        "THYAGO",
+        "EILTON CARDOSO",
+        "PESSOA",
+        "HERINALDO",
+        "D SILVA",
+        "VELOSO",
+        "KASSIO SILVA",
+        "PEDROZO",
+        "BALBINA",
+        "WHATILAS"
+      ];
+      const getSeniority = name => {
+        const idx = SENIORITY.indexOf(name);
+        return idx === -1 ? 999 : idx;
+      };
 
       /* Banco de dados de telefones para preenchimento automático na Assunção */
       const PHONES = {
@@ -581,7 +599,9 @@
             if (!map.has(o[1])) map.set(o[1], o[0]);
           });
         });
-        return Array.from(map.entries()).map(([name, rank]) => ({ rank, name }));
+        return Array.from(map.entries())
+          .map(([name, rank]) => ({ rank, name }))
+          .sort((a, b) => getSeniority(a.name) - getSeniority(b.name));
       }
 
       function populateMeSelect() {
@@ -662,6 +682,9 @@
           const c = o[2][d] || "";
           if (!g[c]) g[c] = [];
           g[c].push(o);
+        });
+        Object.keys(g).forEach(k => {
+          g[k].sort((a, b) => getSeniority(a[1]) - getSeniority(b[1]));
         });
         return g;
       }
@@ -927,6 +950,7 @@
 
           const colegas = list
             .filter(o => o[1] !== pm[1] && SERV.includes(o[2][d]))
+            .sort((a, b) => getSeniority(a[1]) - getSeniority(b[1]))
             .map(o => `${o[1]} (${o[2][d]})`)
             .join(", ");
 
@@ -974,7 +998,9 @@
 
         const svList = g["SV"] || [];
         const extraList = [...(g["SVID"] || []), ...(g["SVIN"] || [])];
-        const allDuty = [...svList, ...extraList];
+        // Ordena todos os escalados do dia pela antiguidade: o mais antigo sempre será o CMT
+        const allDuty = [...svList, ...extraList]
+          .sort((a, b) => getSeniority(a[1]) - getSeniority(b[1]));
 
         const formatCmt = pm => {
           if (!pm) return "A DEFINIR\nTel ( )";
@@ -1114,6 +1140,7 @@
               if (SERV.includes(c)) {
                 const colegas = list
                   .filter(o => o[1] !== pm[1] && SERV.includes(o[2][d]))
+                  .sort((a, b) => getSeniority(a[1]) - getSeniority(b[1]))
                   .map(o => `${esc(o[1])} <span class="opacity-70">(${esc(o[2][d])})</span>`);
                 if (colegas.length) {
                   guarnicaoHtml = `<div class="mt-1 text-[11px] text-slate-500 dark:text-slate-400 text-left truncate">Com: <span class="font-semibold text-slate-700 dark:text-slate-300">${colegas.join(", ")}</span></div>`;
