@@ -284,14 +284,7 @@
         </button>
       </div>
 
-      <!-- Cabeçalho da Data e Resumo Compacto -->
-      <div class="mt-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm text-center">
-        <div id="dt" class="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white"></div>
-        <div id="sb" class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mt-0.5"></div>
-        <div id="summaryBadges" class="flex flex-wrap items-center justify-center gap-1.5 mt-3"></div>
-      </div>
-
-      <!-- Ações Rápidas (Compartilhar / Copiar / Assunção) -->
+      <!-- Ações Rápidas (Compartilhar / Assunção) -->
       <div class="grid grid-cols-2 gap-2 mt-3">
         <button id="btnShare" type="button"
           class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-sm font-bold shadow-sm flex items-center justify-center gap-1.5 transition">
@@ -301,21 +294,12 @@
           </svg>
           Compartilhar
         </button>
-        <button id="btnCopy" type="button"
-          class="py-2.5 px-3 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 active:scale-95 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 text-sm font-bold shadow-sm flex items-center justify-center gap-1.5 transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
-          </svg>
-          Copiar Escala
+        <button id="btnAssuncao" type="button"
+          class="py-2.5 px-3 rounded-xl bg-slate-900 dark:bg-amber-400 hover:bg-slate-800 dark:hover:bg-amber-300 active:scale-95 text-white dark:text-slate-950 text-sm font-extrabold shadow-sm flex items-center justify-center gap-1.5 transition">
+          <span>🚨</span>
+          Assunção
         </button>
       </div>
-
-      <!-- Botão de Assunção do Serviço -->
-      <button id="btnAssuncao" type="button"
-        class="mt-2 w-full py-2.5 px-3 rounded-xl bg-slate-900 dark:bg-amber-400 hover:bg-slate-800 dark:hover:bg-amber-300 active:scale-[0.99] text-white dark:text-slate-950 text-sm font-extrabold shadow-sm flex items-center justify-center gap-2 transition">
-        <span>🚨</span>
-        Assunção do Serviço (WhatsApp)
-      </button>
 
       <!-- Lista de Grupos da Escala do Dia -->
       <div id="out" class="mt-3.5 space-y-3"></div>
@@ -391,7 +375,7 @@
       /* =========================================================================
        * 0. SELO DE ATUALIZAÇÃO & SERVICE WORKER (MODO OFFLINE)
        * ========================================================================= */
-      const LAST_UPDATED = "01/12/2026 às 21h20";
+      const LAST_UPDATED = "01/12/2026 às 22h18";
       const lastUpdateEl = document.getElementById("lastUpdateBadge");
       if (lastUpdateEl) {
         lastUpdateEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Atualizado em ${LAST_UPDATED}`;
@@ -727,39 +711,13 @@
           $("dp").value = iso(cur);
           updateQuickButtons();
 
-          const diffDays = Math.round((cur.getTime() - getToday().getTime()) / 86400000);
-          let relLabel = String(y);
-          if (diffDays === 0) relLabel = `${y} · Hoje`;
-          else if (diffDays === 1) relLabel = `${y} · Amanhã`;
-          else if (diffDays === -1) relLabel = `${y} · Ontem`;
-
-          $("dt").textContent = `${WD[cur.getDay()]}, ${d} de ${MN[m]}`;
-          $("sb").textContent = relLabel;
-
           if (!g) {
-            $("summaryBadges").innerHTML = "";
             $("out").innerHTML = `
               <div class="p-5 rounded-2xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 text-red-800 dark:text-red-300 text-sm font-bold text-center">
                 A escala de ${esc(MN[m])} de ${y} ainda não foi publicada.
               </div>`;
             return;
           }
-
-          const totalServ = SERV.reduce((acc, c) => acc + (g[c] ? g[c].length : 0), 0);
-          let badgesHtml = `
-            <span class="px-2.5 py-1 rounded-full bg-slate-900 dark:bg-slate-800 text-white text-xs font-bold">
-              ${totalServ} de serviço
-            </span>`;
-
-          ORDER.forEach(c => {
-            if (!g[c] || !g[c].length) return;
-            const f = FN[c];
-            badgesHtml += `
-              <span class="px-2 py-1 rounded-full text-xs font-extrabold" style="background:${f[1]};color:${f[2]}">
-                ${g[c].length} ${esc(c)}
-              </span>`;
-          });
-          $("summaryBadges").innerHTML = badgesHtml;
 
           let html = "";
 
@@ -1394,11 +1352,6 @@
       };
 
       $("btnShare").onclick = shareDay;
-      $("btnCopy").onclick = () => {
-        const text = buildWhatsAppText();
-        if (!text) showToast("Sem escala publicada para esta data.");
-        else copyText(text, "Escala copiada para o WhatsApp!");
-      };
       $("btnAssuncao").onclick = openAssuncaoModal;
 
       $("btnLegend").onclick = openLegendModal;
