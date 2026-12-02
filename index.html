@@ -375,7 +375,7 @@
       /* =========================================================================
        * 0. SELO DE ATUALIZAÇÃO & SERVICE WORKER (MODO OFFLINE)
        * ========================================================================= */
-      const LAST_UPDATED = "01/12/2026 às 22h18";
+      const LAST_UPDATED = "01/12/2026 às 23h00";
       const lastUpdateEl = document.getElementById("lastUpdateBadge");
       if (lastUpdateEl) {
         lastUpdateEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Atualizado em ${LAST_UPDATED}`;
@@ -461,9 +461,17 @@
       const AWAY = ["MIS", "C", "JM", "F"];
       const ORDER = [...SERV, ...AWAY];
 
-      /* Telefones opcionais para preenchimento automático na Assunção */
+      /* Banco de dados de telefones para preenchimento automático na Assunção */
       const PHONES = {
-        "THYAGO": "95 98412-1701"
+        "THYAGO":         "95 984121701",
+        "EILTON CARDOSO": "95 99136-6330",
+        "PESSOA":         "95 99131-3328",
+        "HERINALDO":      "95 98402-7218",
+        "D SILVA":        "95 99150-6726",
+        "VELOSO":         "95 99159-2579",
+        "KASSIO SILVA":   "95 99165-0472",
+        "PEDROZO":        "95 99162-5879",
+        "BALBINA":        "95 99143-7854"
       };
 
       const R = (a, b, c) => {
@@ -968,19 +976,19 @@
         const extraList = [...(g["SVID"] || []), ...(g["SVIN"] || [])];
         const allDuty = [...svList, ...extraList];
 
-        const formatPm = pm => {
+        const formatCmt = pm => {
           if (!pm) return "A DEFINIR";
-          const phone = PHONES[pm[1]] ? `\n(${PHONES[pm[1]]})` : "";
+          const phone = PHONES[pm[1]] ? `\nTel (${PHONES[pm[1]]})` : "";
           return `${pm[0]} ${pm[1]}${phone}`;
         };
 
-        const cmt = allDuty[0] ? formatPm(allDuty[0]) : "A DEFINIR";
+        const cmt = allDuty[0] ? formatCmt(allDuty[0]) : "A DEFINIR";
         const mot = allDuty[1] ? `${allDuty[1][0]} ${allDuty[1][1]}` : "A DEFINIR";
         const patList = allDuty.slice(2).map(pm => `${pm[0]} ${pm[1]}`);
         const pat = patList.length ? patList.join(" / ") : "—";
 
         return [
-          `🚨ASSUNÇÃO DO SERVIÇO REPRESSIVO/COMUNITÁRIO DO DIA ${pad2(d)} DE ${MN[m].toUpperCase()} DE ${y}, EM CURIÓ/SABIÁ.🦅`,
+          `🚨ASSUNÇÃO DO SERVIÇO OSTENSIVO / REPRESSIVO / COMUNITÁRIO DO DIA ${pad2(d)} DE ${MN[m].toUpperCase()} DE ${y}, EM CURIÓ .🦅5ºGPM`,
           "",
           `🚔VTR ${vtr || "086"}`,
           `KMI: ${kmi || "00000"}`,
@@ -993,10 +1001,12 @@
           "",
           `🪖PATRULHEIRO: ${pat}`,
           "",
+          `Obs:`,
+          "",
           `☎️FUNCIONAL: `,
           `98424-2580 Curió `,
           "",
-          `_“Viva por nada ou morra por alguma coisa”`,
+          `_‘Viva por nada ou morra por alguma coisa”`,
           `John Rambo_`,
           "",
           `5° GPM, VILA EQUADOR, RORAINÓPOLIS-RR.`
@@ -1023,7 +1033,7 @@
                 class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400">
             </div>
           </div>
-          <textarea id="assText" rows="13"
+          <textarea id="assText" rows="14"
             class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono text-slate-800 dark:text-slate-100 leading-relaxed focus:outline-none focus:ring-2 focus:ring-amber-400">${esc(initialText)}</textarea>
           <div class="grid grid-cols-2 gap-2">
             <button id="btnCopyAss" type="button"
@@ -1100,7 +1110,6 @@
               const c = daysObj[d];
               const f = FN[c] || [c, "#64748b", "#ffffff"];
 
-              // Guarnição do dia: quem mais está em serviço (SV, SVID, SVIN, SEDE)
               let guarnicaoHtml = "";
               if (SERV.includes(c)) {
                 const colegas = list
