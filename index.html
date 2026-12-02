@@ -1,3 +1,8 @@
+Revisei o código completo, atualizei o modelo da Assunção do Serviço com o banco de dados de telefones e corrigi os pontos abaixo:
+ * Modelo da Assunção: atualizado com o cabeçalho OSTENSIVO / REPRESSIVO / COMUNITÁRIO ... EM CURIÓ .🦅5ºGPM, campo Obs: e inserção automática de Tel (...) para o CMT do dia conforme a lista informada.
+ * Banco de telefones (PHONES): cadastrados os 9 militares (caso o CMT do dia não tenha telefone cadastrado, exibe Tel ( ) pronto para preencher).
+ * Padronização de graduações: corrigidos EILTON CARDOSO, HERINALDO e VELOSO de CB PM para SD PM na escala de Novembro (2026-10), mantendo consistência com Dezembro.
+ * Limpeza de código: confirmada a remoção completa de #btnCopy, #dt, #sb e #summaryBadges sem referências quebradas.
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -375,7 +380,7 @@
       /* =========================================================================
        * 0. SELO DE ATUALIZAÇÃO & SERVICE WORKER (MODO OFFLINE)
        * ========================================================================= */
-      const LAST_UPDATED = "01/12/2026 às 23h00";
+      const LAST_UPDATED = "01/12/2026 às 23h11";
       const lastUpdateEl = document.getElementById("lastUpdateBadge");
       if (lastUpdateEl) {
         lastUpdateEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Atualizado em ${LAST_UPDATED}`;
@@ -485,12 +490,12 @@
       const DATA = {
         "2026-10": [
           ["3º SGT PM", "THYAGO",         { 2: "SV", 5: "SVIN", 7: "SV", 10: "SVIN", 12: "SV", 16: "SVID", 17: "SV", 18: "SEDE", 22: "SV", 27: "SV" }],
-          ["CB PM",     "EILTON CARDOSO", { 1: "SV", 6: "SV", 10: "SVID", 11: "SV", 16: "SV", 20: "SVID", 21: "SV", 26: "SV" }],
+          ["SD PM",     "EILTON CARDOSO", { 1: "SV", 6: "SV", 10: "SVID", 11: "SV", 16: "SV", 20: "SVID", 21: "SV", 26: "SV" }],
           ["SD PM",     "PESSOA",         S({ 5: "SV", 18: "SV", 23: "SV", 25: "SVIN", 28: "SV", 30: "SVIN" }, R(8, 17, "MIS"))],
-          ["CB PM",     "HERINALDO",      S({ 1: "MIS", 2: "MIS", 4: "SV", 6: "SVIN", 9: "SV", 10: "SVIN", 14: "SV" }, R(16, 30, "F"))],
+          ["SD PM",     "HERINALDO",      S({ 1: "MIS", 2: "MIS", 4: "SV", 6: "SVIN", 9: "SV", 10: "SVIN", 14: "SV" }, R(16, 30, "F"))],
           ["SD PM",     "D SILVA",        S(R(1, 20, "F"), { 22: "SV", 26: "SVID", 27: "SV", 30: "SVID" })],
           ["SD PM",     "WHATILAS",       S({ 2: "SV", 5: "SVIN", 7: "SV", 11: "SEDE", 12: "SV", 13: "SEDE", 14: "SVIN" }, R(15, 30, "F"))],
-          ["CB PM",     "VELOSO",         { 4: "SV", 9: "SV", 14: "SV", 19: "SV", 20: "SVIN", 21: "SVIN", 24: "SV", 29: "SV" }],
+          ["SD PM",     "VELOSO",         { 4: "SV", 9: "SV", 14: "SV", 19: "SV", 20: "SVIN", 21: "SVIN", 24: "SV", 29: "SV" }],
           ["SD PM",     "KASSIO SILVA",   S(R(1, 9, "MIS"), { 10: "SVID", 11: "SV", 15: "SV", 20: "SV", 25: "SV", 26: "SVIN", 30: "SV" })],
           ["SD PM",     "PEDROZO",        { 3: "SV", 5: "SVID", 8: "SV", 13: "SV", 18: "SV", 23: "SV", 25: "SVID", 28: "SV" }],
           ["SD PM",     "BALBINA",        S({ 3: "SV", 6: "SVID", 8: "SV", 13: "SV", 17: "SV", 21: "SVID" }, R(23, 30, "MIS"))]
@@ -977,12 +982,12 @@
         const allDuty = [...svList, ...extraList];
 
         const formatCmt = pm => {
-          if (!pm) return "A DEFINIR";
-          const phone = PHONES[pm[1]] ? `\nTel (${PHONES[pm[1]]})` : "";
-          return `${pm[0]} ${pm[1]}${phone}`;
+          if (!pm) return "A DEFINIR\nTel ( )";
+          const phone = PHONES[pm[1]] ? `Tel (${PHONES[pm[1]]})` : "Tel ( )";
+          return `${pm[0]} ${pm[1]}\n${phone}`;
         };
 
-        const cmt = allDuty[0] ? formatCmt(allDuty[0]) : "A DEFINIR";
+        const cmt = allDuty[0] ? formatCmt(allDuty[0]) : "A DEFINIR\nTel ( )";
         const mot = allDuty[1] ? `${allDuty[1][0]} ${allDuty[1][1]}` : "A DEFINIR";
         const patList = allDuty.slice(2).map(pm => `${pm[0]} ${pm[1]}`);
         const pat = patList.length ? patList.join(" / ") : "—";
@@ -1414,3 +1419,4 @@
   </script>
 </body>
 </html>
+
