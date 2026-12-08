@@ -303,6 +303,14 @@
         </button>
       </div>
 
+      <!-- Editar Escala -->
+      <div class="mt-2.5">
+        <button id="btnEditDay" type="button"
+          class="w-full py-2.5 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 text-sm font-extrabold shadow-sm flex items-center justify-center gap-1.5 transition">
+          ✏️ Editar este dia
+        </button>
+      </div>
+
       <!-- Lista de Grupos da Escala do Dia -->
       <div id="out" class="mt-3.5 space-y-3"></div>
     </div>
@@ -325,6 +333,15 @@
           </button>
         </div>
 
+        <!-- Seleção de vários dias -->
+        <div class="flex items-center gap-2 mb-2.5 flex-wrap">
+          <button id="btnSelectMode" type="button" class="px-3 py-2 rounded-xl text-xs font-extrabold border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 transition active:scale-95">Selecionar dias</button>
+          <span id="selCount" class="hidden text-xs font-bold text-amber-700 dark:text-amber-300"></span>
+          <button id="btnSelectAll" type="button" class="hidden px-3 py-2 rounded-xl text-xs font-extrabold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition active:scale-95">Todos</button>
+          <button id="btnApplyBulk" type="button" class="hidden px-3 py-2 rounded-xl text-xs font-extrabold bg-amber-400 text-slate-950 transition active:scale-95">Aplicar…</button>
+          <button id="btnClearSel" type="button" class="hidden px-3 py-2 rounded-xl text-xs font-extrabold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 transition active:scale-95">Limpar</button>
+        </div>
+
         <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold uppercase text-slate-400 dark:text-slate-500 mb-1.5">
           <div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div>
         </div>
@@ -332,7 +349,7 @@
         <div id="calGrid" class="grid grid-cols-7 gap-1"></div>
 
         <p class="mt-3 text-center text-xs text-slate-500 dark:text-slate-400">
-          Toque em qualquer dia para abrir a escala detalhada.
+          Toque em qualquer dia para abrir a escala detalhada. Para lançar a escala, abra o dia e toque em “Editar este dia”.
         </p>
       </div>
     </div>
@@ -347,6 +364,8 @@
     </div>
     <div id="lastUpdateBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-200/70 dark:bg-slate-800/80 text-[11px] font-semibold text-slate-600 dark:text-slate-300"></div>
   </footer>
+
+  <input id="importFile" type="file" accept=".json,application/json" class="hidden" aria-hidden="true">
 
   <!-- MODAL GENÉRICO -->
   <div id="modalBackdrop" class="fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm hidden items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
@@ -512,6 +531,7 @@
       const S = (...p) => Object.assign({}, ...p);
 
       /* Chave "ano-mês" (mês de 0 a 11). 2026-10 = Novembro/2026 | 2026-11 = Dezembro/2026 | 2027-0..2027-11 = esqueleto 2027 (dias em branco, pendente) */
+      /* __DATA_START__ */
       const DATA = {
         "2026-10": [
           ["3º SGT PM", "THYAGO",         { 2: "SV", 5: "SVIN", 7: "SV", 10: "SVIN", 12: "SV", 16: "SVID", 17: "SV", 18: "SEDE", 22: "SV", 27: "SV" }],
@@ -690,6 +710,7 @@
           ["SD PM",        "WHATILAS",      {}]
         ],
       };
+      /* __DATA_END__ */
 
       /* Meses com estrutura criada e dados ainda pendentes de validação.
          Nada aqui foi inventado: os dias estão em branco até a escala do
@@ -698,6 +719,543 @@
         "2027-0", "2027-1", "2027-2", "2027-3", "2027-4", "2027-5",
         "2027-6", "2027-7", "2027-8", "2027-9", "2027-10", "2027-11"
       ]);
+
+
+      /* =========================================================================
+       * 2B. EDIÇÃO DA ESCALA (salva neste aparelho + exportação)
+       * As edições feitas no app ficam salvas no aparelho (localStorage) e
+       * são aplicadas sobre DATA ao abrir. Nada é enviado sozinho: para a
+       * escala valer para todos, use "Exportar HTML atualizado" no editor e
+       * publique o arquivo gerado no lugar do atual.
+       * ========================================================================= */
+      const ORIGINAL_DATA = JSON.parse(JSON.stringify(DATA));
+      const PENDING_2027_ALL = [...PENDING_MONTHS];
+
+      /* ---------- Edição restrita ao responsável pela escala ----------
+       * Só edita quem estiver com "Sou eu" em THYAGO e com o PIN de 4
+       * dígitos desbloqueado (vale por sessão). O PIN é guardado como hash:
+       * EDIT_PIN_HASH vem preenchido no arquivo quando exportado pelo
+       * HTML atualizado; neste aparelho, o hash criado fica no
+       * localStorage. É uma trava de uso, não segurança bancária: quem
+       * tiver o arquivo e souber mexer no código consegue contorná-la.
+       * Esqueceu o PIN? Fala com o Papão que ele gera um arquivo novo. */
+      const EDIT_PIN_HASH = "";
+      let editUnlocked = false;
+
+      function hashPin(pin) {
+        let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+        for (let i = 0; i < pin.length; i++) {
+          const ch = pin.charCodeAt(i);
+          h1 = Math.imul(h1 ^ ch, 2654435761);
+          h2 = Math.imul(h2 ^ ch, 1597334677);
+        }
+        h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+        h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+        return (h2 >>> 0).toString(16) + (h1 >>> 0).toString(16);
+      }
+
+      function getStoredPinHash() {
+        try { return localStorage.getItem("escala5gpm_edit_pin") || ""; } catch (e) { return ""; }
+      }
+
+      function effectivePinHash() { return EDIT_PIN_HASH || getStoredPinHash(); }
+
+      function isEditUnlocked() {
+        if (editUnlocked) return true;
+        try {
+          if (sessionStorage.getItem("escala5gpm_edit_unlocked") === "1") { editUnlocked = true; return true; }
+        } catch (e) {}
+        return false;
+      }
+
+      function unlockEdit() {
+        editUnlocked = true;
+        try { sessionStorage.setItem("escala5gpm_edit_unlocked", "1"); } catch (e) {}
+        updateEditButton();
+      }
+
+      function updateEditButton() {
+        const btn = $("btnEditDay");
+        if (!btn) return;
+        const ok = myName === "THYAGO";
+        btn.innerHTML = ok ? "✏️ Editar este dia" : "🔒 Editar este dia (só o responsável)";
+        btn.classList.toggle("opacity-60", !ok);
+        const sel = $("btnSelectMode");
+        if (sel) sel.classList.toggle("opacity-60", !ok);
+      }
+
+      /* Pede perfil + PIN e só então executa a ação de edição. */
+      function requireEditAccess(action) {
+        if (myName !== "THYAGO") {
+          showToast("A edição é restrita ao responsável pela escala. Selecione THYAGO em “Sou eu”.");
+          return;
+        }
+        if (isEditUnlocked()) { action(); return; }
+        openPinModal(action);
+      }
+
+      function openPinModal(action) {
+        const creating = !effectivePinHash();
+        openModal(creating ? "Criar PIN de edição" : "PIN de edição",
+          creating
+            ? "Só o responsável edita a escala. Crie um PIN de 4 dígitos — ele vale neste aparelho até exportares o HTML atualizado."
+            : "A edição é restrita ao responsável pela escala. Digite o PIN de 4 dígitos.",
+          `<input id="pinInput" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••"
+             class="w-full text-center text-2xl font-extrabold tracking-[0.5em] bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-3 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400">
+           <div class="grid grid-cols-2 gap-2">
+             <button id="btnPinOk" type="button" class="py-2.5 px-3 rounded-xl text-xs font-extrabold bg-amber-400 text-slate-950 transition active:scale-95">${creating ? "Criar PIN" : "Desbloquear"}</button>
+             <button id="btnPinCancel" type="button" class="py-2.5 px-3 rounded-xl text-xs font-extrabold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition active:scale-95">Cancelar</button>
+           </div>
+           ${creating ? "" : `<p class="text-[11px] text-slate-500 dark:text-slate-400 text-center">Esqueceu o PIN? Fala comigo que eu gero um arquivo novo sem o PIN.</p>`}`);
+        const input = $("pinInput");
+        const submit = () => {
+          const pin = (input.value || "").trim();
+          if (!/^\d{4}$/.test(pin)) { showToast("O PIN tem 4 dígitos."); return; }
+          if (creating) {
+            try { localStorage.setItem("escala5gpm_edit_pin", hashPin(pin)); } catch (e) {}
+            unlockEdit();
+            closeModal();
+            showToast("PIN criado neste aparelho. Exporte o HTML atualizado para valer em todos.");
+            action();
+          } else if (hashPin(pin) === effectivePinHash()) {
+            unlockEdit();
+            closeModal();
+            action();
+          } else {
+            input.value = "";
+            showToast("PIN incorreto.");
+          }
+        };
+        $("btnPinOk").onclick = submit;
+        $("btnPinCancel").onclick = closeModal;
+        input.addEventListener("keydown", e => { if (e.key === "Enter") submit(); });
+        setTimeout(() => { try { input.focus(); } catch (e) {} }, 50);
+      }
+
+      const EDITS_KEY = "escala5gpm_edits_v1";
+
+      function monthHasData(y, m) {
+        const list = DATA[`${y}-${m}`];
+        if (!list) return false;
+        return list.some(o => Object.keys(o[2]).length > 0);
+      }
+
+      function refreshPending() {
+        PENDING_MONTHS.forEach(k => {
+          const [y, m] = k.split("-").map(Number);
+          if (monthHasData(y, m)) PENDING_MONTHS.delete(k);
+        });
+      }
+
+      function loadEdits() {
+        let saved = {};
+        try { saved = JSON.parse(localStorage.getItem(EDITS_KEY) || "{}") || {}; } catch (e) { saved = {}; }
+        Object.keys(saved).forEach(key => {
+          const list = DATA[key];
+          if (!list) return;
+          Object.keys(saved[key] || {}).forEach(name => {
+            const row = list.find(o => o[1] === name);
+            if (!row) return;
+            Object.assign(row[2], saved[key][name]);
+          });
+        });
+        refreshPending();
+      }
+
+      /* Diferença entre DATA atual e o original: só o que foi editado. */
+      function collectEdits() {
+        const out = {};
+        Object.keys(DATA).forEach(key => {
+          const origList = ORIGINAL_DATA[key] || [];
+          DATA[key].forEach((row, i) => {
+            const origDays = (origList[i] && origList[i][2]) || {};
+            const changed = {};
+            const days = new Set([...Object.keys(row[2]), ...Object.keys(origDays)]);
+            days.forEach(d => {
+              if (String(row[2][d] || "") !== String(origDays[d] || "")) {
+                if (row[2][d]) changed[d] = row[2][d];
+                else changed[d] = null; // código removido
+              }
+            });
+            if (Object.keys(changed).length) {
+              out[key] = out[key] || {};
+              out[key][row[1]] = changed;
+            }
+          });
+        });
+        return out;
+      }
+
+      function saveEdits() {
+        try { localStorage.setItem(EDITS_KEY, JSON.stringify(collectEdits())); } catch (e) {}
+        refreshPending();
+      }
+
+      function resetMonthEdits(y, m) {
+        const key = `${y}-${m}`;
+        if (ORIGINAL_DATA[key]) DATA[key] = JSON.parse(JSON.stringify(ORIGINAL_DATA[key]));
+        saveEdits();
+      }
+
+      /* Serializa DATA inteira (com edições) como código JS, para exportar. */
+      function serializeData() {
+        const keys = Object.keys(DATA).sort((a, b) => {
+          const [ya, ma] = a.split("-").map(Number);
+          const [yb, mb] = b.split("-").map(Number);
+          return ya - yb || ma - mb;
+        });
+        const months = {
+          0: "Janeiro", 1: "Fevereiro", 2: "Março", 3: "Abril", 4: "Maio", 5: "Junho",
+          6: "Julho", 7: "Agosto", 8: "Setembro", 9: "Outubro", 10: "Novembro", 11: "Dezembro"
+        };
+        const lines = ["      const DATA = {"];
+        keys.forEach((key, ki) => {
+          const [y, m] = key.split("-").map(Number);
+          const rows = DATA[key];
+          lines.push(`        "${key}": [  // ${months[m]}/${y}`);
+          rows.forEach((row, ri) => {
+            const days = JSON.stringify(row[2]);
+            lines.push(`          [${JSON.stringify(row[0])}, ${JSON.stringify(row[1])}, ${days}]${ri < rows.length - 1 ? "," : ""}`);
+          });
+          lines.push(`        ]${ki < keys.length - 1 ? "," : ""}`);
+        });
+        lines.push("      };");
+        return lines.join("\n");
+      }
+
+      function downloadFile(name, text, type) {
+        const blob = new Blob([text], { type: type || "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      /* Gera o HTML completo com a escala atual e baixa o arquivo pronto
+         para publicar no lugar do atual. Se não conseguir ler o arquivo
+         original (ex.: aberto como arquivo local), cai para o backup JSON. */
+      async function exportUpdatedHtml() {
+        try {
+          const res = await fetch(location.href, { cache: "no-store" });
+          if (!res.ok) throw new Error("fetch " + res.status);
+          const html = await res.text();
+          if (!html.includes("/* __DATA_START__ */") || !html.includes("/* __DATA_END__ */")) {
+            throw new Error("marcadores não encontrados");
+          }
+          const now = new Date();
+          const stamp = `${pad2(now.getDate())}/${pad2(now.getMonth() + 1)}/${now.getFullYear()} às ${pad2(now.getHours())}h${pad2(now.getMinutes())}`;
+          const updated = html
+            .replace(/\/\* __DATA_START__ \*\/[\s\S]*?\/\* __DATA_END__ \*\//,
+              "/* __DATA_START__ */\n" + serializeData() + "\n      /* __DATA_END__ */")
+            .replace(/const LAST_UPDATED = "[^"]*"/, `const LAST_UPDATED = "${stamp}"`)
+            .replace(/const EDIT_PIN_HASH = "[^"]*"/, `const EDIT_PIN_HASH = "${effectivePinHash()}"`);
+          downloadFile("escala-do-curiozeiro-atualizada.html", updated, "text/html;charset=utf-8");
+          showToast("Arquivo atualizado gerado! Publique-o no lugar do atual.");
+          return true;
+        } catch (err) {
+          showToast("Não consegui ler o arquivo original aqui. Baixando o backup JSON — me envie que eu gero o HTML.");
+          downloadBackupJson();
+          return false;
+        }
+      }
+
+      function downloadBackupJson() {
+        downloadFile("escala-backup.json", JSON.stringify(DATA, null, 2), "application/json;charset=utf-8");
+        showToast("Backup JSON baixado.");
+      }
+
+      function importBackupJson(file) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(reader.result);
+            if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("formato inválido");
+            Object.keys(data).forEach(key => {
+              if (!/^\d{4}-\d{1,2}$/.test(key) || !Array.isArray(data[key])) throw new Error("mês inválido: " + key);
+              data[key].forEach(row => {
+                if (!Array.isArray(row) || typeof row[0] !== "string" || typeof row[1] !== "string" || typeof row[2] !== "object") {
+                  throw new Error("linha inválida em " + key);
+                }
+              });
+            });
+            Object.keys(DATA).forEach(k => delete DATA[k]);
+            Object.keys(data).forEach(k => { DATA[k] = data[k]; });
+            PENDING_MONTHS.clear();
+            PENDING_2027_ALL.forEach(k => PENDING_MONTHS.add(k));
+            saveEdits();
+            closeModal();
+            renderAll();
+            showToast("Backup importado! Confira a escala antes de exportar.");
+          } catch (err) {
+            showToast("Arquivo inválido: não consegui importar este backup.");
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      /* ---------- Editor do dia ---------- */
+      let editBackup = null; // códigos do dia ao abrir o editor (para cancelar)
+
+      function dayCodes(y, m, d) {
+        const list = DATA[`${y}-${m}`] || [];
+        const map = {};
+        list.forEach(o => { map[o[1]] = o[2][d] || ""; });
+        return map;
+      }
+
+      function updateEditSummary(y, m, d) {
+        const codes = dayCodes(y, m, d);
+        const list = DATA[`${y}-${m}`] || [];
+        const duty = list.filter(o => SERV.includes(codes[o[1]]))
+          .sort((a, b) => getSeniority(a[1]) - getSeniority(b[1]));
+        const anyCode = Object.values(codes).some(c => c !== "");
+        const cmt = duty.length ? duty[0][1] : "—";
+        const sum = $("editSummary");
+        if (sum) sum.innerHTML = `Em serviço: <b>${duty.length}</b> &nbsp;•&nbsp; CMT: <b>${esc(cmt)}</b>`;
+        const warn = $("editWarn");
+        if (warn) warn.classList.toggle("hidden", !(anyCode && duty.length === 0));
+      }
+
+      function renderEditorRows(y, m, d) {
+        const list = (DATA[`${y}-${m}`] || []).slice()
+          .sort((a, b) => getSeniority(a[1]) - getSeniority(b[1]));
+        const codes = dayCodes(y, m, d);
+        const chips = ["", ...ORDER];
+        $("editRows").innerHTML = list.map(o => {
+          const cur = codes[o[1]] || "";
+          const chipHtml = chips.map(c => {
+            const label = c === "" ? "—" : c;
+            const active = cur === c;
+            let style = "";
+            if (active) {
+              if (c === "") style = "background:#0f172a;color:#fff;border-color:#0f172a";
+              else { const f = FN[c] || [c, "#64748b", "#fff"]; style = `background:${f[1]};color:${f[2]};border-color:${f[1]}`; }
+            }
+            return `<button type="button" data-ed-chip data-name="${esc(o[1])}" data-code="${esc(c)}"
+              class="ed-chip px-2 py-1.5 rounded-lg text-[11px] font-extrabold border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 active:scale-95 transition" style="${style}">${esc(label)}</button>`;
+          }).join("");
+          return `
+            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+              <div class="flex items-baseline gap-2 mb-2">
+                <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">${esc(o[0])}</span>
+                <span class="text-sm font-extrabold text-slate-900 dark:text-white uppercase">${esc(o[1])}</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5">${chipHtml}</div>
+            </div>`;
+        }).join("");
+        updateEditSummary(y, m, d);
+      }
+
+      function openDayEditor() {
+        if (!isEditUnlocked() || myName !== "THYAGO") { requireEditAccess(openDayEditor); return; }
+        const y = cur.getFullYear();
+        const m = cur.getMonth();
+        const d = cur.getDate();
+        const list = DATA[`${y}-${m}`];
+        if (!list) {
+          showToast("Este mês ainda não tem estrutura. Crie o esqueleto primeiro.");
+          return;
+        }
+        const isPending = PENDING_MONTHS.has(`${y}-${m}`);
+        const isPublished = y === 2026;
+        editBackup = dayCodes(y, m, d);
+
+        const note = isPending
+          ? `<div class="p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 text-amber-800 dark:text-amber-300 text-xs font-bold">Mês de 2027 ainda sem dados — você está preenchendo o esqueleto. As mudanças ficam salvas neste aparelho.</div>`
+          : (isPublished
+            ? `<div class="p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 text-amber-800 dark:text-amber-300 text-xs font-bold">Atenção: você está editando uma escala já publicada. As mudanças ficam salvas neste aparelho até exportar.</div>`
+            : ``);
+
+        openModal(`Editar — ${pad2(d)} de ${MN[m]} de ${y}`, "Toque no código de cada militar. “—” deixa o dia em branco (folga).", `
+          ${note}
+          <div id="editSummary" class="text-sm font-semibold text-slate-700 dark:text-slate-200 text-center"></div>
+          <div id="editWarn" class="hidden p-3 rounded-2xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 text-red-800 dark:text-red-300 text-xs font-bold text-center">Ninguém em serviço neste dia.</div>
+          <div id="editRows" class="space-y-2"></div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btnEditSave" type="button" class="py-2.5 px-3 rounded-xl text-xs font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 transition active:scale-95">Salvar dia</button>
+            <button id="btnEditCancel" type="button" class="py-2.5 px-3 rounded-xl text-xs font-extrabold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition active:scale-95">Cancelar</button>
+            <button id="btnEditClearDay" type="button" class="py-2.5 px-3 rounded-xl text-xs font-extrabold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 transition active:scale-95">Limpar dia</button>
+            <button id="btnEditResetMonth" type="button" class="py-2.5 px-3 rounded-xl text-xs font-extrabold bg-white dark:bg-slate-900 border border-red-300 dark:border-red-800 text-red-700 dark:text-red-300 transition active:scale-95">Desfazer mês</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btnEditExportHtml" type="button" class="py-2.5 px-3 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white transition active:scale-95">Exportar HTML atualizado</button>
+            <button id="btnEditBackup" type="button" class="py-2.5 px-3 rounded-xl text-xs font-extrabold bg-slate-900 dark:bg-slate-700 text-white transition active:scale-95">Backup JSON</button>
+          </div>
+          <button id="btnEditImport" type="button" class="w-full py-2.5 px-3 rounded-xl text-xs font-extrabold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 transition active:scale-95">Importar backup JSON</button>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 text-center leading-relaxed">As edições ficam salvas neste aparelho. Para valerem para todos, exporte o HTML atualizado e publique-o no lugar do arquivo atual — ou me envie o backup JSON que eu gero o arquivo.</p>
+        `);
+
+        renderEditorRows(y, m, d);
+
+        $("modalBody").onclick = e => {
+          const chip = e.target && e.target.closest ? e.target.closest("[data-ed-chip]") : null;
+          if (!chip) return;
+          const name = chip.getAttribute("data-name");
+          const code = chip.getAttribute("data-code");
+          const row = list.find(o => o[1] === name);
+          if (!row) return;
+          if (code) row[2][d] = code; else delete row[2][d];
+          renderEditorRows(y, m, d);
+        };
+
+        $("btnEditSave").onclick = () => {
+          saveEdits();
+          closeModal();
+          renderAll();
+          showToast("Dia salvo neste aparelho.");
+        };
+        $("btnEditCancel").onclick = () => {
+          list.forEach(o => {
+            const code = editBackup[o[1]];
+            if (code) o[2][d] = code; else delete o[2][d];
+          });
+          closeModal();
+          renderAll();
+        };
+        $("btnEditClearDay").onclick = () => {
+          list.forEach(o => { delete o[2][d]; });
+          renderEditorRows(y, m, d);
+        };
+        $("btnEditResetMonth").onclick = e => {
+          const btn = e.currentTarget;
+          if (!btn.dataset.armed) {
+            btn.dataset.armed = "1";
+            btn.textContent = "Tocar de novo para confirmar";
+            return;
+          }
+          resetMonthEdits(y, m);
+          closeModal();
+          renderAll();
+          showToast("Edições deste mês desfeitas.");
+        };
+        $("btnEditExportHtml").onclick = () => { saveEdits(); exportUpdatedHtml(); };
+        $("btnEditBackup").onclick = () => { saveEdits(); downloadBackupJson(); };
+        $("btnEditImport").onclick = () => { $("importFile").click(); };
+      }
+
+      loadEdits();
+
+      /* ---------- Seleção de vários dias no calendário ---------- */
+      let selectMode = false;
+      const multiSelect = new Set(); // chaves "ano-mês-dia"
+
+      function selKey(y, m, d) { return `${y}-${m}-${d}`; }
+
+      function updateSelBar() {
+        const n = multiSelect.size;
+        $("btnSelectMode").classList.toggle("bg-amber-400", selectMode);
+        $("btnSelectMode").classList.toggle("text-slate-950", selectMode);
+        $("btnSelectMode").textContent = selectMode ? "Selecionando…" : "Selecionar dias";
+        $("selCount").classList.toggle("hidden", !selectMode);
+        $("selCount").textContent = n === 0 ? "Toque nos dias para selecionar" : `${n} dia${n === 1 ? "" : "s"} selecionado${n === 1 ? "" : "s"}`;
+        ["btnSelectAll", "btnApplyBulk", "btnClearSel"].forEach(id => $(id).classList.toggle("hidden", !selectMode));
+        $("btnApplyBulk").classList.toggle("opacity-40", n === 0);
+      }
+
+      function exitSelectMode() {
+        selectMode = false;
+        multiSelect.clear();
+        updateSelBar();
+      }
+
+      function toggleSelDay(y, m, d) {
+        const k = selKey(y, m, d);
+        if (multiSelect.has(k)) multiSelect.delete(k); else multiSelect.add(k);
+        updateSelBar();
+        renderMonth();
+      }
+
+      function openBulkAssign() {
+        if (!isEditUnlocked() || myName !== "THYAGO") { requireEditAccess(openBulkAssign); return; }
+        if (multiSelect.size === 0) { showToast("Selecione pelo menos um dia no calendário."); return; }
+        const days = [...multiSelect].map(k => {
+          const [y, m, d] = k.split("-").map(Number);
+          return { y, m, d, k };
+        }).sort((a, b) => a.y - b.y || a.m - b.m || a.d - b.d);
+        const people = getAllPersonnel();
+        const dayChips = days.map(({ y, m, d }) => {
+          const dt = makeDate(y, m, d);
+          return `<span class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-bold text-slate-700 dark:text-slate-200">${pad2(d)}/${pad2(m + 1)} (${WDS[dt.getDay()]})</span>`;
+        }).join("");
+        openModal("Aplicar função em vários dias", `${days.length} dia${days.length === 1 ? "" : "s"} selecionado${days.length === 1 ? "" : "s"} — escolha o militar e o código.`, `
+          <div class="flex flex-wrap gap-1.5">${dayChips}</div>
+          <label class="block text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Militar</label>
+          <select id="bulkPerson" class="w-full text-sm font-semibold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2.5 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-400">
+            ${people.map(p => `<option value="${esc(p.name)}">${esc(p.rank)} ${esc(p.name)}</option>`).join("")}
+          </select>
+          <div id="bulkCurrent" class="text-xs text-slate-500 dark:text-slate-400"></div>
+          <label class="block text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Função / código</label>
+          <div id="bulkCodes" class="flex flex-wrap gap-1.5"></div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btnBulkApply" type="button" class="py-2.5 px-3 rounded-xl text-xs font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 transition active:scale-95">Aplicar</button>
+            <button id="btnBulkApplyMore" type="button" class="py-2.5 px-3 rounded-xl text-xs font-extrabold bg-slate-900 dark:bg-slate-700 text-white transition active:scale-95">Aplicar e continuar</button>
+          </div>
+          <button id="btnBulkCancel" type="button" class="w-full py-2.5 px-3 rounded-xl text-xs font-extrabold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 transition active:scale-95">Voltar</button>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 text-center leading-relaxed">A função é aplicada ao militar escolhido em todos os dias selecionados. "Aplicar e continuar" mantém a seleção para aplicar outra função ou outro militar.</p>
+        `);
+
+        let chosenCode = "";
+        const renderCodes = () => {
+          const chips = ["", ...ORDER];
+          $("bulkCodes").innerHTML = chips.map(c => {
+            const label = c === "" ? "— (limpar)" : c;
+            const active = chosenCode === c;
+            let style = "";
+            if (active) {
+              if (c === "") style = "background:#0f172a;color:#fff;border-color:#0f172a";
+              else { const f = FN[c] || [c, "#64748b", "#fff"]; style = `background:${f[1]};color:${f[2]};border-color:${f[1]}`; }
+            }
+            return `<button type="button" data-bulk-code="${esc(c)}" class="px-2.5 py-2 rounded-lg text-xs font-extrabold border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 active:scale-95 transition" style="${style}">${esc(label)}</button>`;
+          }).join("");
+        };
+        const renderCurrent = () => {
+          const name = $("bulkPerson").value;
+          const parts = days.map(({ y, m, d }) => {
+            const row = (DATA[`${y}-${m}`] || []).find(o => o[1] === name);
+            const code = row ? (row[2][d] || "—") : "—";
+            return `${pad2(d)}/${pad2(m + 1)}: ${code}`;
+          });
+          $("bulkCurrent").textContent = `Atual de ${name}: ${parts.join("  •  ")}`;
+        };
+        renderCodes();
+        renderCurrent();
+        $("bulkPerson").onchange = renderCurrent;
+        $("bulkCodes").onclick = e => {
+          const btn = e.target && e.target.closest ? e.target.closest("[data-bulk-code]") : null;
+          if (!btn) return;
+          chosenCode = btn.getAttribute("data-bulk-code");
+          renderCodes();
+        };
+        const apply = (keepOpen) => {
+          const name = $("bulkPerson").value;
+          let n = 0;
+          days.forEach(({ y, m, d }) => {
+            const row = (DATA[`${y}-${m}`] || []).find(o => o[1] === name);
+            if (!row) return;
+            if (chosenCode) row[2][d] = chosenCode; else delete row[2][d];
+            n++;
+          });
+          saveEdits();
+          if (keepOpen) {
+            renderCurrent();
+            showToast(`Aplicado em ${n} dia${n === 1 ? "" : "s"}.`);
+            renderAll();
+            return;
+          }
+          multiSelect.clear();
+          exitSelectMode();
+          closeModal();
+          renderAll();
+          showToast(`${name}: ${chosenCode || "—"} aplicado em ${n} dia${n === 1 ? "" : "s"}.`);
+        };
+        $("btnBulkApply").onclick = () => apply(false);
+        $("btnBulkApplyMore").onclick = () => apply(true);
+        $("btnBulkCancel").onclick = closeModal;
+      }
 
       /* =========================================================================
        * 3. ESTADO DA APLICAÇÃO E UTILITÁRIOS
@@ -1033,10 +1591,12 @@
         const today = getToday();
 
         $("calTitle").textContent = `${MN[m]} de ${y}`;
-        $("calSub").textContent = myName
+        const hasEdits = !!collectEdits()[`${y}-${m}`];
+        $("calSub").textContent = (myName
           ? `Destacando escala de ${myName}`
           : (isPending ? "Estrutura 2027 pronta — escala aguardando validação"
-          : (list ? "Quantidade de militares de serviço por dia" : "Escala ainda não publicada"));
+          : (list ? "Quantidade de militares de serviço por dia" : "Escala ainda não publicada")))
+          + (hasEdits ? " • com edições neste aparelho" : "");
 
         const firstDay = new Date(y, m, 1).getDay();
         const daysInMonth = new Date(y, m + 1, 0).getDate();
@@ -1074,11 +1634,14 @@
             }
           }
 
-          const borderClass = isSelected
-            ? "border-amber-400 ring-2 ring-amber-400/40 bg-amber-50/70 dark:bg-amber-400/10"
-            : isToday
-              ? "border-slate-900 dark:border-slate-300 bg-slate-50 dark:bg-slate-800"
-              : "border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800";
+          const isSel = multiSelect.has(selKey(y, m, d));
+          const borderClass = isSel
+            ? "border-amber-400 ring-2 ring-amber-400/60 bg-amber-400/25 dark:bg-amber-400/25"
+            : isSelected
+              ? "border-amber-400 ring-2 ring-amber-400/40 bg-amber-50/70 dark:bg-amber-400/10"
+              : isToday
+                ? "border-slate-900 dark:border-slate-300 bg-slate-50 dark:bg-slate-800"
+                : "border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800";
 
           html += `
             <button type="button" data-day="${d}"
@@ -1090,9 +1653,11 @@
 
         $("calGrid").innerHTML = html;
 
+        updateSelBar();
         document.querySelectorAll("#calGrid .cal-day").forEach(btn => {
           btn.onclick = () => {
             const day = Number(btn.getAttribute("data-day"));
+            if (selectMode) { toggleSelDay(y, m, day); return; }
             cur = makeDate(y, m, day);
             setTab("day");
             renderAll();
@@ -1529,6 +2094,7 @@
         renderNextServiceBanner();
         renderDay();
         renderMonth();
+        updateEditButton();
       }
 
       function goDays(delta) {
@@ -1576,6 +2142,31 @@
       };
 
       $("btnShare").onclick = shareDay;
+      $("btnEditDay").onclick = () => requireEditAccess(openDayEditor);
+      $("btnSelectMode").onclick = () => {
+        if (!selectMode) {
+          requireEditAccess(() => { selectMode = true; updateSelBar(); renderMonth(); });
+          return;
+        }
+        selectMode = false;
+        multiSelect.clear();
+        updateSelBar();
+        renderMonth();
+      };
+      $("btnSelectAll").onclick = () => {
+        if (!selectMode) return;
+        const daysInMonth = new Date(cur.getFullYear(), cur.getMonth() + 1, 0).getDate();
+        for (let d = 1; d <= daysInMonth; d++) multiSelect.add(selKey(cur.getFullYear(), cur.getMonth(), d));
+        updateSelBar();
+        renderMonth();
+      };
+      $("btnApplyBulk").onclick = () => requireEditAccess(openBulkAssign);
+      $("btnClearSel").onclick = () => { multiSelect.clear(); updateSelBar(); renderMonth(); };
+      $("importFile").onchange = e => {
+        const file = e.target.files && e.target.files[0];
+        if (file) importBackupJson(file);
+        e.target.value = "";
+      };
       $("btnAssuncao").onclick = openAssuncaoModal;
 
       $("btnLegend").onclick = openLegendModal;
