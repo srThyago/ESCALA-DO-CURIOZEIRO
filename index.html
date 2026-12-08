@@ -13,6 +13,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#052e16">
+  <meta name="color-scheme" content="light dark">
   <meta name="description" content="Escala de serviço do 5º GPM • Vila Equador (Curió) — PMRR. Organização, Disciplina e Compromisso.">
   <link rel="canonical" href="https://srthyago.github.io/ESCALA-DO-CURIOZEIRO/">
 
@@ -131,9 +132,10 @@
   </script>
 </head>
 <body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-amber-400 selection:text-slate-950">
+  <noscript><div style="padding:1rem;text-align:center;font-family:sans-serif">Para usar a Escala do Curiózeiro, ative o JavaScript no navegador.</div></noscript>
 
   <!-- TELA DE APRESENTAÇÃO INICIAL (SPLASH SCREEN COM GIROFLEX) -->
-  <div id="splashScreen" class="fixed inset-0 z-50 bg-[#05080f] overflow-hidden flex flex-col items-center justify-center p-5 text-center select-none hidden">
+  <div id="splashScreen" role="dialog" aria-label="Apresentação da Escala do Curiózeiro" class="fixed inset-0 z-50 bg-[#05080f] overflow-hidden flex flex-col items-center justify-center p-5 text-center select-none hidden">
     <div class="giroflex-luz giroflex-vermelho" aria-hidden="true"></div>
     <div class="giroflex-luz giroflex-azul" aria-hidden="true"></div>
 
@@ -164,7 +166,7 @@
         <div class="h-1.5 w-full rounded-full bg-white/15 overflow-hidden">
           <div id="splashBar" class="h-full bg-gradient-to-r from-red-500 via-amber-400 to-blue-500 splash-bar"></div>
         </div>
-        <button id="btnEnterApp" type="button"
+        <button id="btnEnterApp" type="button" aria-label="Acessar escala"
           class="mt-4 w-full py-3 px-5 rounded-2xl bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 font-extrabold text-sm tracking-wide shadow-lg transition">
           Acessar Escala →
         </button>
@@ -175,7 +177,7 @@
   <!-- Cabeçalho Institucional -->
   <header class="sticky top-0 z-30 bg-slate-900 dark:bg-slate-950/95 backdrop-blur border-b border-emerald-900/60 text-slate-50 shadow-sm">
     <div class="max-w-xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2">
-      <button id="btnShowCover" type="button" title="Ver apresentação do 5º GPM"
+      <button id="btnShowCover" type="button" title="Ver apresentação do 5º GPM" aria-label="Ver apresentação do 5º GPM"
         class="flex items-center gap-2.5 min-w-0 text-left group">
         <div class="w-10 h-10 rounded-xl bg-emerald-950 border border-emerald-500/50 overflow-hidden flex items-center justify-center shrink-0 shadow-sm group-active:scale-95 transition">
           <img src="./icon.png.PNG" data-try="0" alt="5º GPM" class="w-full h-full object-cover"
@@ -375,12 +377,19 @@
       /* =========================================================================
        * 0. SELO DE ATUALIZAÇÃO & SERVICE WORKER (MODO OFFLINE)
        * ========================================================================= */
-      const LAST_UPDATED = "01/12/2026 às 23h38";
+      // ATUALIZAR A CADA PUBLICAÇÃO: este valor é manual e deve ser alterado
+      // sempre que uma nova escala for publicada. Não é gerado automaticamente
+      // (document.lastModified não é confiável no GitHub Pages).
+      const LAST_UPDATED = "01/12/2026 às 23h38"; // última atualização conhecida; atualize aqui a cada publicação
       const lastUpdateEl = document.getElementById("lastUpdateBadge");
       if (lastUpdateEl) {
         lastUpdateEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Atualizado em ${LAST_UPDATED}`;
       }
 
+      // O service worker só funciona se sw.js e manifest.json estiverem no
+      // mesmo diretório do HTML (na raiz do repositório no GitHub Pages).
+      // Se os arquivos não existirem, o registro falha silenciosamente e o
+      // app continua funcionando online, sem modo offline.
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", () => {
           navigator.serviceWorker.register("./sw.js").catch(() => {});
@@ -480,6 +489,8 @@
       };
 
       /* Banco de dados de telefones para preenchimento automático na Assunção */
+      // Telefones usados só para preencher a Assunção. Quando o militar
+      // não tem telefone, a Assunção mostra "Tel ( )" (ver formatCmt).
       const PHONES = {
         "THYAGO":         "95 984121701",
         "EILTON CARDOSO": "95 99136-6330",
@@ -489,7 +500,8 @@
         "VELOSO":         "95 99159-2579",
         "KASSIO SILVA":   "95 99165-0472",
         "PEDROZO":        "95 99162-5879",
-        "BALBINA":        "95 99143-7854"
+        "BALBINA":        "95 99143-7854",
+        "WHATILAS":       "95 98400-4711"
       };
 
       const R = (a, b, c) => {
@@ -499,7 +511,7 @@
       };
       const S = (...p) => Object.assign({}, ...p);
 
-      /* Chave "ano-mês" (mês de 0 a 11). 2026-10 = Novembro/2026 | 2026-11 = Dezembro/2026 */
+      /* Chave "ano-mês" (mês de 0 a 11). 2026-10 = Novembro/2026 | 2026-11 = Dezembro/2026 | 2027-0..2027-11 = esqueleto 2027 (dias em branco, pendente) */
       const DATA = {
         "2026-10": [
           ["3º SGT PM", "THYAGO",         { 2: "SV", 5: "SVIN", 7: "SV", 10: "SVIN", 12: "SV", 16: "SVID", 17: "SV", 18: "SEDE", 22: "SV", 27: "SV" }],
@@ -524,8 +536,168 @@
           ["SD PM",     "PEDROZO",        { 3: "SV", 6: "SVIN", 8: "SV", 12: "SVID", 13: "SV", 17: "SV", 22: "SV", 26: "SV", 31: "SV" }],
           ["SD PM",     "D SILVA",        S({ 2: "SV", 15: "SV", 16: "SVIN", 20: "SV", 24: "SVID", 25: "SV", 30: "SV" }, R(7, 14, "MIS"))],
           ["SD PM",     "WHATILAS",       S(R(1, 15, "F"), { 16: "SVID", 19: "SV", 20: "SVIN" }, R(21, 31, "MIS"))]
-        ]
+        ],
+        /* =====================================================================
+         * ESQUELETO 2027 (criado em 08/12/2026)
+         * Cada mês traz só o efetivo — patente e nome, na ordem de
+         * antiguidade (SENIORITY) — com os dias em branco ({}). NENHUMA data,
+         * código ou telefone foi inventado. Quando a escala do mês for
+         * publicada, basta preencher os dias no formato { dia: "SV" }.
+         * Meses pendentes estão em PENDING_MONTHS e o app avisa na tela.
+         * ===================================================================== */
+        "2027-0": [  // Janeiro/2027 — ESQUELETO: dias em branco, aguardando validação
+          ["3º SGT PM",    "THYAGO",        {}],
+          ["SD PM",        "EILTON CARDOSO",{}],
+          ["SD PM",        "PESSOA",        {}],
+          ["SD PM",        "HERINALDO",     {}],
+          ["SD PM",        "D SILVA",       {}],
+          ["SD PM",        "VELOSO",        {}],
+          ["SD PM",        "KASSIO SILVA",  {}],
+          ["SD PM",        "PEDROZO",       {}],
+          ["SD PM",        "BALBINA",       {}],
+          ["SD PM",        "WHATILAS",      {}]
+        ],
+        "2027-1": [  // Fevereiro/2027 — ESQUELETO: dias em branco, aguardando validação
+          ["3º SGT PM",    "THYAGO",        {}],
+          ["SD PM",        "EILTON CARDOSO",{}],
+          ["SD PM",        "PESSOA",        {}],
+          ["SD PM",        "HERINALDO",     {}],
+          ["SD PM",        "D SILVA",       {}],
+          ["SD PM",        "VELOSO",        {}],
+          ["SD PM",        "KASSIO SILVA",  {}],
+          ["SD PM",        "PEDROZO",       {}],
+          ["SD PM",        "BALBINA",       {}],
+          ["SD PM",        "WHATILAS",      {}]
+        ],
+        "2027-2": [  // Março/2027 — ESQUELETO: dias em branco, aguardando validação
+          ["3º SGT PM",    "THYAGO",        {}],
+          ["SD PM",        "EILTON CARDOSO",{}],
+          ["SD PM",        "PESSOA",        {}],
+          ["SD PM",        "HERINALDO",     {}],
+          ["SD PM",        "D SILVA",       {}],
+          ["SD PM",        "VELOSO",        {}],
+          ["SD PM",        "KASSIO SILVA",  {}],
+          ["SD PM",        "PEDROZO",       {}],
+          ["SD PM",        "BALBINA",       {}],
+          ["SD PM",        "WHATILAS",      {}]
+        ],
+        "2027-3": [  // Abril/2027 — ESQUELETO: dias em branco, aguardando validação
+          ["3º SGT PM",    "THYAGO",        {}],
+          ["SD PM",        "EILTON CARDOSO",{}],
+          ["SD PM",        "PESSOA",        {}],
+          ["SD PM",        "HERINALDO",     {}],
+          ["SD PM",        "D SILVA",       {}],
+          ["SD PM",        "VELOSO",        {}],
+          ["SD PM",        "KASSIO SILVA",  {}],
+          ["SD PM",        "PEDROZO",       {}],
+          ["SD PM",        "BALBINA",       {}],
+          ["SD PM",        "WHATILAS",      {}]
+        ],
+        "2027-4": [  // Maio/2027 — ESQUELETO: dias em branco, aguardando validação
+          ["3º SGT PM",    "THYAGO",        {}],
+          ["SD PM",        "EILTON CARDOSO",{}],
+          ["SD PM",        "PESSOA",        {}],
+          ["SD PM",        "HERINALDO",     {}],
+          ["SD PM",        "D SILVA",       {}],
+          ["SD PM",        "VELOSO",        {}],
+          ["SD PM",        "KASSIO SILVA",  {}],
+          ["SD PM",        "PEDROZO",       {}],
+          ["SD PM",        "BALBINA",       {}],
+          ["SD PM",        "WHATILAS",      {}]
+        ],
+        "2027-5": [  // Junho/2027 — ESQUELETO: dias em branco, aguardando validação
+          ["3º SGT PM",    "THYAGO",        {}],
+          ["SD PM",        "EILTON CARDOSO",{}],
+          ["SD PM",        "PESSOA",        {}],
+          ["SD PM",        "HERINALDO",     {}],
+          ["SD PM",        "D SILVA",       {}],
+          ["SD PM",        "VELOSO",        {}],
+          ["SD PM",        "KASSIO SILVA",  {}],
+          ["SD PM",        "PEDROZO",       {}],
+          ["SD PM",        "BALBINA",       {}],
+          ["SD PM",        "WHATILAS",      {}]
+        ],
+        "2027-6": [  // Julho/2027 — ESQUELETO: dias em branco, aguardando validação
+          ["3º SGT PM",    "THYAGO",        {}],
+          ["SD PM",        "EILTON CARDOSO",{}],
+          ["SD PM",        "PESSOA",        {}],
+          ["SD PM",        "HERINALDO",     {}],
+          ["SD PM",        "D SILVA",       {}],
+          ["SD PM",        "VELOSO",        {}],
+          ["SD PM",        "KASSIO SILVA",  {}],
+          ["SD PM",        "PEDROZO",       {}],
+          ["SD PM",        "BALBINA",       {}],
+          ["SD PM",        "WHATILAS",      {}]
+        ],
+        "2027-7": [  // Agosto/2027 — ESQUELETO: dias em branco, aguardando validação
+          ["3º SGT PM",    "THYAGO",        {}],
+          ["SD PM",        "EILTON CARDOSO",{}],
+          ["SD PM",        "PESSOA",        {}],
+          ["SD PM",        "HERINALDO",     {}],
+          ["SD PM",        "D SILVA",       {}],
+          ["SD PM",        "VELOSO",        {}],
+          ["SD PM",        "KASSIO SILVA",  {}],
+          ["SD PM",        "PEDROZO",       {}],
+          ["SD PM",        "BALBINA",       {}],
+          ["SD PM",        "WHATILAS",      {}]
+        ],
+        "2027-8": [  // Setembro/2027 — ESQUELETO: dias em branco, aguardando validação
+          ["3º SGT PM",    "THYAGO",        {}],
+          ["SD PM",        "EILTON CARDOSO",{}],
+          ["SD PM",        "PESSOA",        {}],
+          ["SD PM",        "HERINALDO",     {}],
+          ["SD PM",        "D SILVA",       {}],
+          ["SD PM",        "VELOSO",        {}],
+          ["SD PM",        "KASSIO SILVA",  {}],
+          ["SD PM",        "PEDROZO",       {}],
+          ["SD PM",        "BALBINA",       {}],
+          ["SD PM",        "WHATILAS",      {}]
+        ],
+        "2027-9": [  // Outubro/2027 — ESQUELETO: dias em branco, aguardando validação
+          ["3º SGT PM",    "THYAGO",        {}],
+          ["SD PM",        "EILTON CARDOSO",{}],
+          ["SD PM",        "PESSOA",        {}],
+          ["SD PM",        "HERINALDO",     {}],
+          ["SD PM",        "D SILVA",       {}],
+          ["SD PM",        "VELOSO",        {}],
+          ["SD PM",        "KASSIO SILVA",  {}],
+          ["SD PM",        "PEDROZO",       {}],
+          ["SD PM",        "BALBINA",       {}],
+          ["SD PM",        "WHATILAS",      {}]
+        ],
+        "2027-10": [  // Novembro/2027 — ESQUELETO: dias em branco, aguardando validação
+          ["3º SGT PM",    "THYAGO",        {}],
+          ["SD PM",        "EILTON CARDOSO",{}],
+          ["SD PM",        "PESSOA",        {}],
+          ["SD PM",        "HERINALDO",     {}],
+          ["SD PM",        "D SILVA",       {}],
+          ["SD PM",        "VELOSO",        {}],
+          ["SD PM",        "KASSIO SILVA",  {}],
+          ["SD PM",        "PEDROZO",       {}],
+          ["SD PM",        "BALBINA",       {}],
+          ["SD PM",        "WHATILAS",      {}]
+        ],
+        "2027-11": [  // Dezembro/2027 — ESQUELETO: dias em branco, aguardando validação
+          ["3º SGT PM",    "THYAGO",        {}],
+          ["SD PM",        "EILTON CARDOSO",{}],
+          ["SD PM",        "PESSOA",        {}],
+          ["SD PM",        "HERINALDO",     {}],
+          ["SD PM",        "D SILVA",       {}],
+          ["SD PM",        "VELOSO",        {}],
+          ["SD PM",        "KASSIO SILVA",  {}],
+          ["SD PM",        "PEDROZO",       {}],
+          ["SD PM",        "BALBINA",       {}],
+          ["SD PM",        "WHATILAS",      {}]
+        ],
       };
+
+      /* Meses com estrutura criada e dados ainda pendentes de validação.
+         Nada aqui foi inventado: os dias estão em branco até a escala do
+         mês ser publicada. */
+      const PENDING_MONTHS = new Set([
+        "2027-0", "2027-1", "2027-2", "2027-3", "2027-4", "2027-5",
+        "2027-6", "2027-7", "2027-8", "2027-9", "2027-10", "2027-11"
+      ]);
 
       /* =========================================================================
        * 3. ESTADO DA APLICAÇÃO E UTILITÁRIOS
@@ -677,6 +849,7 @@
       function getDayGroups(y, m, d) {
         const list = DATA[`${y}-${m}`];
         if (!list) return null;
+        if (PENDING_MONTHS.has(`${y}-${m}`)) return "PENDING";
         const g = {};
         list.forEach(o => {
           const c = o[2][d] || "";
@@ -750,6 +923,14 @@
             return;
           }
 
+          if (g === "PENDING") {
+            $("out").innerHTML = `
+              <div class="p-5 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 text-amber-800 dark:text-amber-300 text-sm font-bold text-center">
+                Escala de ${esc(MN[m])} de ${y} — estrutura pronta, aguardando os dados para validação.
+              </div>`;
+            return;
+          }
+
           let html = "";
 
           const activeServKeys = SERV.filter(c => g[c] && g[c].length);
@@ -805,7 +986,7 @@
               <div class="pt-1">
                 <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
                   <button id="btnToggleFolga" type="button"
-                    class="w-full px-4 py-3 flex items-center justify-between gap-2 text-left hover:bg-slate-50 dark:hover:bg-slate-800/60 transition">
+                    class="w-full px-4 py-3 flex items-center justify-between gap-2 text-left hover:bg-slate-50 dark:hover:bg-slate-800/60 transition" aria-expanded="${folgaOpen}">
                     <div class="flex items-center gap-2">
                       <span class="px-2 py-0.5 rounded-lg bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-extrabold">—</span>
                       <span class="text-sm font-bold text-slate-600 dark:text-slate-300">
@@ -848,12 +1029,14 @@
         const y = cur.getFullYear();
         const m = cur.getMonth();
         const list = DATA[`${y}-${m}`];
+        const isPending = PENDING_MONTHS.has(`${y}-${m}`);
         const today = getToday();
 
         $("calTitle").textContent = `${MN[m]} de ${y}`;
         $("calSub").textContent = myName
           ? `Destacando escala de ${myName}`
-          : (list ? "Quantidade de militares de serviço por dia" : "Escala ainda não publicada");
+          : (isPending ? "Estrutura 2027 pronta — escala aguardando validação"
+          : (list ? "Quantidade de militares de serviço por dia" : "Escala ainda não publicada"));
 
         const firstDay = new Date(y, m, 1).getDay();
         const daysInMonth = new Date(y, m + 1, 0).getDate();
@@ -869,7 +1052,9 @@
           const isSelected = cur.getDate() === d;
 
           let badgeHtml = "";
-          if (list) {
+          if (isPending) {
+            badgeHtml = `<span class="mt-1 px-1 py-0.5 rounded text-[9px] font-extrabold leading-none truncate max-w-full text-amber-600 dark:text-amber-400">AGUARDANDO</span>`;
+          } else if (list) {
             if (meObj) {
               const code = meObj[2][d];
               if (code) {
@@ -937,7 +1122,7 @@
         const lines = [
           "BEGIN:VCALENDAR",
           "VERSION:2.0",
-          "PRODID:-//5GPM PMRR//Escala do Curiozeiro//PT",
+          "PRODID:-//5GPM PMRR//Escala do Curiózeiro//PT",
           "CALSCALE:GREGORIAN",
           "METHOD:PUBLISH"
         ];
@@ -994,7 +1179,7 @@
         const m = cur.getMonth();
         const d = cur.getDate();
         const g = getDayGroups(y, m, d);
-        if (!g) return null;
+        if (!g || g === "PENDING") return null;
 
         const svList = g["SV"] || [];
         const extraList = [...(g["SVID"] || []), ...(g["SVIN"] || [])];
@@ -1014,7 +1199,7 @@
         const pat = patList.length ? patList.join(" / ") : "—";
 
         return [
-          `🚨ASSUNÇÃO DO SERVIÇO OSTENSIVO / REPRESSIVO / COMUNITÁRIO DO DIA ${pad2(d)} DE ${MN[m].toUpperCase()} DE ${y}, EM CURIÓ .🦅5ºGPM`,
+          `🚨ASSUNÇÃO DO SERVIÇO OSTENSIVO / REPRESSIVO / COMUNITÁRIO DO DIA ${pad2(d)} DE ${MN[m].toUpperCase()} DE ${y}, EM CURIÓ. 🦅 5º GPM`,
           "",
           `🚔VTR ${vtr || "086"}`,
           `KMI: ${kmi || "00000"}`,
@@ -1032,7 +1217,7 @@
           `☎️FUNCIONAL: `,
           `98424-2580 Curió `,
           "",
-          `_‘Viva por nada ou morra por alguma coisa”`,
+          `_“Viva por nada ou morra por alguma coisa”`,
           `John Rambo_`,
           "",
           `5° GPM, VILA EQUADOR, RORAINÓPOLIS-RR.`
@@ -1108,6 +1293,7 @@
         const y = cur.getFullYear();
         const m = cur.getMonth();
         const list = DATA[`${y}-${m}`];
+        const isPending = PENDING_MONTHS.has(`${y}-${m}`);
         const pm = list ? list.find(o => o[1] === name) : null;
 
         if (!pm) {
@@ -1163,7 +1349,9 @@
                   ${guarnicaoHtml}
                 </button>`;
             }).join("")
-          : '<p class="text-sm text-slate-500 text-center py-4">Sem escalas registradas neste mês.</p>';
+          : (isPending
+            ? '<p class="text-sm text-amber-700 dark:text-amber-300 font-bold text-center py-4">Estrutura 2027 pronta — escala aguardando os dados para validação.</p>'
+            : '<p class="text-sm text-slate-500 text-center py-4">Sem escalas registradas neste mês.</p>');
 
         const bodyHtml = `
           <div class="flex flex-wrap gap-1.5">${countersHtml || '<span class="text-xs text-slate-400">Sem registros</span>'}</div>
@@ -1264,7 +1452,7 @@
         const m = cur.getMonth();
         const d = cur.getDate();
         const g = getDayGroups(y, m, d);
-        if (!g) return null;
+        if (!g || g === "PENDING") return null;
 
         const lines = [
           `*ESCALA DO CURIÓZEIRO — 5º GPM*`,
