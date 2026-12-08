@@ -565,17 +565,17 @@
          * publicada, basta preencher os dias no formato { dia: "SV" }.
          * Meses pendentes estão em PENDING_MONTHS e o app avisa na tela.
          * ===================================================================== */
-        "2027-0": [  // Janeiro/2027 — ESQUELETO: dias em branco, aguardando validação
-          ["3º SGT PM",    "THYAGO",        {}],
-          ["SD PM",        "EILTON CARDOSO",{}],
-          ["SD PM",        "PESSOA",        {}],
-          ["SD PM",        "HERINALDO",     {}],
-          ["SD PM",        "D SILVA",       {}],
-          ["SD PM",        "VELOSO",        {}],
-          ["SD PM",        "KASSIO SILVA",  {}],
-          ["SD PM",        "PEDROZO",       {}],
-          ["SD PM",        "BALBINA",       {}],
-          ["SD PM",        "WHATILAS",      {}]
+        "2027-0": [  // Janeiro/2027 — preenchida a partir da foto da escala enviada por Thyago em 08/12/2026 (conferida: totais de SV por militar e efetivo diário batem com a imagem)
+          ["3º SGT PM",    "THYAGO",        S(R(1, 18, "F"), { 19: "SV", 24: "SV", 29: "SV" })],
+          ["SD PM",        "EILTON CARDOSO", S(R(1, 4, "MIS"), { 6: "SV", 11: "SV", 16: "SV", 21: "SV", 26: "SV", 31: "SV" })],
+          ["SD PM",        "PESSOA",        { 2: "SV", 7: "SV", 12: "SV", 17: "SV", 22: "SV", 27: "SV" }],
+          ["SD PM",        "HERINALDO",     { 5: "SV", 10: "SV", 15: "SV", 20: "SV", 25: "SV", 30: "SV" }],
+          ["SD PM",        "D SILVA",       { 3: "SV", 8: "SV", 13: "SV", 18: "SV", 23: "SV", 28: "SV" }],
+          ["SD PM",        "VELOSO",        { 1: "SV", 6: "SV", 11: "SV", 15: "SV", 20: "SV", 25: "SV", 30: "SV" }],
+          ["SD PM",        "KASSIO SILVA",  S(R(1, 11, "MIS"), { 12: "SV", 16: "SV", 21: "SV", 26: "SV", 31: "SV" })],
+          ["SD PM",        "PEDROZO",       { 4: "SV", 9: "SV", 14: "SV", 18: "SV", 23: "SV", 28: "SV" }],
+          ["SD PM",        "BALBINA",       { 2: "SV", 7: "SV", 13: "SV", 17: "SV", 22: "SV", 27: "SV" }],
+          ["SD PM",        "WHATILAS",      S(R(1, 7, "MIS"), { 8: "SV", 14: "SV", 19: "SV", 24: "SV", 29: "SV" })]
         ],
         "2027-1": [  // Fevereiro/2027 — ESQUELETO: dias em branco, aguardando validação
           ["3º SGT PM",    "THYAGO",        {}],
@@ -716,9 +716,9 @@
          Nada aqui foi inventado: os dias estão em branco até a escala do
          mês ser publicada. */
       const PENDING_MONTHS = new Set([
-        "2027-0", "2027-1", "2027-2", "2027-3", "2027-4", "2027-5",
+        "2027-1", "2027-2", "2027-3", "2027-4", "2027-5",
         "2027-6", "2027-7", "2027-8", "2027-9", "2027-10", "2027-11"
-      ]);
+      ]);  // Janeiro/2027 saiu da lista em 08/12/2026 — escala preenchida a partir da foto enviada por Thyago
 
 
       /* =========================================================================
