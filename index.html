@@ -547,15 +547,15 @@
         ],
         "2026-11": [
           ["3º SGT PM", "THYAGO",         S({ 1: "SVID", 6: "SVID", 7: "SV", 11: "SVID", 12: "SV", 14: "SEDE" }, R(15, 31, "F"))],
-          ["SD PM",     "EILTON CARDOSO", S(R(1, 20, "F"), { 21: "SV", 23: "SVIN", 24: "SVIN", 26: "SV" }, R(28, 31, "MIS"))],
-          ["SD PM",     "VELOSO",         { 4: "SV", 6: "SVID", 9: "SV", 12: "SVIN", 14: "SV", 18: "SV", 23: "SV", 28: "SV" }],
-          ["SD PM",     "HERINALDO",      S({ 1: "SV", 3: "SVIN", 5: "SV", 22: "SV", 25: "SVID", 27: "SV", 31: "SV" }, R(7, 21, "MIS"))],
+          ["SD PM",     "EILTON CARDOSO", S(R(1, 20, "F"), R(28, 31, "MIS"))],
+          ["SD PM",     "VELOSO",         { 4: "SV", 6: "SVID", 9: "SV", 12: "SVIN", 14: "SV" }],
+          ["SD PM",     "HERINALDO",      S({ 1: "SV", 3: "SVIN", 5: "SV" }, R(7, 21, "MIS"))],
           ["SD PM",     "KASSIO SILVA",   S({ 2: "SVID", 5: "SV", 7: "SVIN" }, R(9, 31, "MIS"))],
-          ["SD PM",     "BALBINA",        S(R(1, 7, "MIS"), { 9: "SV", 13: "SV", 18: "SV", 19: "SVIN", 23: "SV", 25: "SVIN", 28: "SV" })],
-          ["SD PM",     "PESSOA",         { 4: "SV", 7: "SVID", 10: "SV", 11: "SVIN", 14: "SV", 19: "SV", 24: "SV", 29: "SV" }],
-          ["SD PM",     "PEDROZO",        { 3: "SV", 6: "SVIN", 8: "SV", 12: "SVID", 13: "SV", 17: "SV", 22: "SV", 26: "SV", 31: "SV" }],
-          ["SD PM",     "D SILVA",        S({ 2: "SV", 15: "SV", 16: "SVIN", 20: "SV", 24: "SVID", 25: "SV", 30: "SV" }, R(7, 14, "MIS"))],
-          ["SD PM",     "WHATILAS",       S(R(1, 15, "F"), { 16: "SVID", 19: "SV", 20: "SVIN" }, R(21, 31, "MIS"))]
+          ["SD PM",     "BALBINA",        S(R(1, 7, "MIS"), { 9: "SV", 13: "SV" })],
+          ["SD PM",     "PESSOA",         { 4: "SV", 7: "SVID", 10: "SV", 11: "SVIN", 14: "SV" }],
+          ["SD PM",     "PEDROZO",        { 3: "SV", 6: "SVIN", 8: "SV", 12: "SVID", 13: "SV" }],
+          ["SD PM",     "D SILVA",        S({ 2: "SV" }, R(7, 14, "MIS"))],
+          ["SD PM",     "WHATILAS",       S(R(1, 15, "F"), R(21, 31, "MIS"))]
         ],
         /* =====================================================================
          * ESQUELETO 2027 (criado em 08/12/2026)
@@ -565,17 +565,17 @@
          * publicada, basta preencher os dias no formato { dia: "SV" }.
          * Meses pendentes estão em PENDING_MONTHS e o app avisa na tela.
          * ===================================================================== */
-        "2027-0": [  // Janeiro/2027 — preenchida a partir da foto da escala enviada por Thyago em 08/12/2026 (conferida: totais de SV por militar e efetivo diário batem com a imagem)
-          ["3º SGT PM",    "THYAGO",        S(R(1, 18, "F"), { 19: "SV", 24: "SV", 29: "SV" })],
-          ["SD PM",        "EILTON CARDOSO", S(R(1, 4, "MIS"), { 6: "SV", 11: "SV", 16: "SV", 21: "SV", 26: "SV", 31: "SV" })],
-          ["SD PM",        "PESSOA",        { 2: "SV", 7: "SV", 12: "SV", 17: "SV", 22: "SV", 27: "SV" }],
-          ["SD PM",        "HERINALDO",     { 5: "SV", 10: "SV", 15: "SV", 20: "SV", 25: "SV", 30: "SV" }],
-          ["SD PM",        "D SILVA",       { 3: "SV", 8: "SV", 13: "SV", 18: "SV", 23: "SV", 28: "SV" }],
-          ["SD PM",        "VELOSO",        { 1: "SV", 6: "SV", 11: "SV", 15: "SV", 20: "SV", 25: "SV", 30: "SV" }],
-          ["SD PM",        "KASSIO SILVA",  S(R(1, 11, "MIS"), { 12: "SV", 16: "SV", 21: "SV", 26: "SV", 31: "SV" })],
-          ["SD PM",        "PEDROZO",       { 4: "SV", 9: "SV", 14: "SV", 18: "SV", 23: "SV", 28: "SV" }],
-          ["SD PM",        "BALBINA",       { 2: "SV", 7: "SV", 13: "SV", 17: "SV", 22: "SV", 27: "SV" }],
-          ["SD PM",        "WHATILAS",      S(R(1, 7, "MIS"), { 8: "SV", 14: "SV", 19: "SV", 24: "SV", 29: "SV" })]
+        "2027-0": [  // Janeiro/2027 — a partir de 09/12/2026 só férias (F) e missões (MIS) mantidas; demais dias apagados a pedido de Thyago, em branco para editar
+          ["3º SGT PM",    "THYAGO",        R(1, 18, "F")],
+          ["SD PM",        "EILTON CARDOSO", R(1, 4, "MIS")],
+          ["SD PM",        "PESSOA",        {}],
+          ["SD PM",        "HERINALDO",     {}],
+          ["SD PM",        "D SILVA",       {}],
+          ["SD PM",        "VELOSO",        {}],
+          ["SD PM",        "KASSIO SILVA",  R(1, 11, "MIS")],
+          ["SD PM",        "PEDROZO",       {}],
+          ["SD PM",        "BALBINA",       {}],
+          ["SD PM",        "WHATILAS",      R(1, 7, "MIS")]
         ],
         "2027-1": [  // Fevereiro/2027 — ESQUELETO: dias em branco, aguardando validação
           ["3º SGT PM",    "THYAGO",        {}],
